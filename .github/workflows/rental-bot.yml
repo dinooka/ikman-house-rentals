@@ -6,7 +6,7 @@ on:
   workflow_dispatch: # lets you run it manually from the Actions tab
 
 permissions:
-  contents: write # needed to commit old-ads.json back
+  contents: write # needed to commit seen.json back
 
 concurrency:
   group: rental-bot
@@ -33,12 +33,12 @@ jobs:
           RUN_ONCE: "true"
         run: npx tsx check.ts
 
-      - name: Save old-ads.json
+      - name: Save seen.json
         run: |
-          if [ -n "$(git status --porcelain old-ads.json)" ]; then
+          if [ -n "$(git status --porcelain seen.json)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add old-ads.json
+            git add seen.json
             git commit -m "Update seen ads [skip ci]"
             git push
           fi
