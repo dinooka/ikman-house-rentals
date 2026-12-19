@@ -18,16 +18,13 @@ import "dotenv/config";
 import * as cheerio from "cheerio";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { IKMAN_BASE_URL, IKMAN_RENTALS_URL, TELEGRAM_API_URL } from "./urls.js";
 
 const BOT_TOKEN = process.env.BOT_TOKEN?.trim() ?? "";
 const CHAT_ID = process.env.CHAT_ID?.trim() ?? "";
-const SEEN_FILE = fileURLToPath(new URL("./seen.json", import.meta.url));
+const SEEN_FILE = fileURLToPath(new URL("./old-ads.json", import.meta.url));
 const INTERVAL_MS = 5 * 60 * 1000; // keep >= 60s
 const FETCH_TIMEOUT_MS = 20_000;
-
-const BASE = "https://ikman.lk";
-const PAGE_URL =
-    "https://ikman.lk/en/ads/sri-lanka/house-rentals?sort=date&order=desc&buy_now=0&urgent=0&locations=1511,1541,1549,2151,2154&query=rent&type=for_rent&page=1&enum.bedrooms=2,3,4&money.price.minimum=55000&money.price.maximum=110000&enum.bathrooms=1,2";
 
 // Your adblock rules, converted to CSS selectors (sponsored blocks to ignore)
 const REMOVE_SELECTORS = [
@@ -49,7 +46,7 @@ interface Listing {
 }
 
 async function fetchListings(): Promise<Listing[]> {
-    const response = await fetch(PAGE_URL, {
+    const response = await fetch(IKMAN_RENTALS_URL, {
         headers: HEADERS,
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
@@ -72,7 +69,7 @@ async function fetchListings(): Promise<Listing[]> {
             $(el).attr("title")?.trim() ||
             $(el).find("h2").first().text().trim() ||
             $(el).text().trim().slice(0, 80);
-        found.set(path, { id: path, link: BASE + path, title });
+        found.set(path, { id: path, link: IKMAN_BASE_URL + path, title });
     });
 
     if (found.size === 0) {
@@ -107,7 +104,7 @@ function saveSeen(seen: Set<string>): void {
 }
 
 async function notify(text: string): Promise<void> {
-    const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+    const res = await fetch(`${TELEGRAM_API_URL}/bot${BOT_TOKEN}/sendMessage`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ chat_id: CHAT_ID, text }),
