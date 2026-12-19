@@ -1,8 +1,6 @@
 name: Rental bot
 
 on:
-  schedule:
-    # - cron: "12,22,32,42,52 * * * *" # every 10 min, starting at minute 12
   workflow_dispatch: # lets you run it manually from the Actions tab
 
 permissions:
