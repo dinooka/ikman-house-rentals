@@ -85,7 +85,7 @@ function loadSeen(): Set<string> | null {
     try {
         const value: unknown = JSON.parse(readFileSync(SEEN_FILE, "utf8"));
         if (!Array.isArray(value) || !value.every((id) => typeof id === "string")) {
-            throw new Error("seen.json must contain an array of strings");
+            throw new Error("old-ads.json must contain an array of strings");
         }
         return new Set(value);
     } catch (err) {
