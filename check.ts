@@ -23,7 +23,7 @@ import { IKMAN_BASE_URL, IKMAN_RENTALS_URL, TELEGRAM_API_URL } from "./urls.js";
 const BOT_TOKEN = process.env.BOT_TOKEN?.trim() ?? "";
 const CHAT_ID = process.env.CHAT_ID?.trim() ?? "";
 const SEEN_FILE = fileURLToPath(new URL("./old-ads.json", import.meta.url));
-const INTERVAL_MS = 5 * 60 * 1000; // keep >= 60s
+const INTERVAL_MS = 10 * 60 * 1000; // keep >= 60s
 const FETCH_TIMEOUT_MS = 20_000;
 
 // Your adblock rules, converted to CSS selectors (sponsored blocks to ignore)
@@ -85,7 +85,7 @@ function loadSeen(): Set<string> | null {
     try {
         const value: unknown = JSON.parse(readFileSync(SEEN_FILE, "utf8"));
         if (!Array.isArray(value) || !value.every((id) => typeof id === "string")) {
-            throw new Error("seen.json must contain an array of strings");
+            throw new Error("old-ads.json must contain an array of strings");
         }
         return new Set(value);
     } catch (err) {
