@@ -1,0 +1,44 @@
+name: Rental bot
+
+on:
+  schedule:
+    - cron: "*/10 * * * *" # every 10 min (GitHub's minimum is 5; runs can be delayed)
+  workflow_dispatch: # lets you run it manually from the Actions tab
+
+permissions:
+  contents: write # needed to commit seen.json back
+
+concurrency:
+  group: rental-bot
+  cancel-in-progress: false # never overlap two runs
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check for new ads
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          RUN_ONCE: "true"
+        run: npx tsx check.ts
+
+      - name: Save seen.json
+        run: |
+          if [ -n "$(git status --porcelain seen.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add seen.json
+            git commit -m "Update seen ads [skip ci]"
+            git push
+          fi

@@ -1,0 +1,22 @@
+{
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "dotenv": "^18.0.10"
+  },
+  "name": "telegram-notifications",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "start": "tsx check.ts",
+    "run:once": "RUN_ONCE=true tsx check.ts"
+  },
+  "keywords": [],
+  "type": "module"
+}
